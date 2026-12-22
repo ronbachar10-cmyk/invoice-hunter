@@ -360,8 +360,9 @@ let scrollRaf = 0;
 function stopScroll(){ cancelAnimationFrame(scrollRaf); scrollRaf = 0; }
 function autoScroll(){
   stopScroll();
-  // מהירות לפי אורך הדף: כ-16 שניות עד הסוף, לא איטי מ-80 ולא מהיר מ-160 פיקסלים בשנייה
-  const speed = Math.max(80, Math.min(160, (document.documentElement.scrollHeight - innerHeight - scrollY) / 16));
+  // מהירות לפי אורך הדף: כ-16 שניות עד הסוף (בין 80 ל-160 פיקסלים בשנייה), כפול SCROLL_SPEED
+  const SCROLL_SPEED = 1.3;
+  const speed = SCROLL_SPEED * Math.max(80, Math.min(160, (document.documentElement.scrollHeight - innerHeight - scrollY) / 16));
   let last = performance.now(), y = scrollY;
   const step = t => {
     const end = document.documentElement.scrollHeight - innerHeight;
