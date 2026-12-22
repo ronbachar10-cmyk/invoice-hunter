@@ -129,7 +129,7 @@ h1 em{font-style:normal;color:var(--cyan)}
 .foot{margin-top:22px;color:var(--muted);font-size:13px}
 .foot b{color:var(--lead)}
 
-body.shot .ctrls,body.shot .list,body.shot .foot{display:none}
+body.shot .ctrls{display:none}
 /* איפוס: כל המספרים נעלמים עד שהאנימציה מתחילה */
 #total,.big small,.pile,.sub,.chip b,.col .v,.hb .num,.subs .total,.subs .year,.subs li .am,.list td.n,.ftotal,.filters span{transition:opacity .5s}
 body.blank #total,body.blank .big small,body.blank .pile,body.blank .sub,body.blank .chip b,body.blank .col .v,body.blank .hb .num,
@@ -358,8 +358,10 @@ play();
 // גלילה איטית עד סוף הדף, לצילום. נעצרת אם נוגעים בגלגלת, במקלדת או בעכבר
 let scrollRaf = 0;
 function stopScroll(){ cancelAnimationFrame(scrollRaf); scrollRaf = 0; }
-function autoScroll(speed = 100){
+function autoScroll(){
   stopScroll();
+  // מהירות לפי אורך הדף: כ-16 שניות עד הסוף, לא איטי מ-80 ולא מהיר מ-160 פיקסלים בשנייה
+  const speed = Math.max(80, Math.min(160, (document.documentElement.scrollHeight - innerHeight - scrollY) / 16));
   let last = performance.now(), y = scrollY;
   const step = t => {
     const end = document.documentElement.scrollHeight - innerHeight;
@@ -388,7 +390,7 @@ function reset(){
 
 $('reset').onclick = reset;
 $('again').onclick = () => { stopScroll(); window.scrollTo({top:0,behavior:'smooth'}); play(); };
-// מצב צילום: מאפס, מעלים את הכפתורים, מריץ את הספירה, ובסופה גולל לבד עד סוף הדף. יוצאים עם Esc.
+// מצב צילום: מאפס, מעלים את הכפתורים, מריץ את הספירה, ובסופה גולל לבד עד סוף הדף (כולל הטבלה). יוצאים עם Esc.
 $('shot').onclick = () => {
   reset();
   document.body.classList.add('shot');
