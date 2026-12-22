@@ -130,6 +130,10 @@ h1 em{font-style:normal;color:var(--cyan)}
 .foot b{color:var(--lead)}
 
 body.shot .ctrls,body.shot .list,body.shot .foot{display:none}
+/* איפוס: כל המספרים נעלמים עד שהאנימציה מתחילה */
+#total,.big small,.pile,.sub,.chip b,.col .v,.hb .num,.subs .total,.subs .year,.subs li .am,.list td.n,.ftotal,.filters span{transition:opacity .5s}
+body.blank #total,body.blank .big small,body.blank .pile,body.blank .sub,body.blank .chip b,body.blank .col .v,body.blank .hb .num,
+body.blank .subs .total,body.blank .subs .year,body.blank .subs li .am,body.blank .list td.n,body.blank .ftotal,body.blank .filters span{opacity:0}
 body.shot .wrap{padding-top:40px}
 @media (max-width:760px){
   .grid{grid-template-columns:1fr}
@@ -143,7 +147,7 @@ body.shot .wrap{padding-top:40px}
 <div class="wrap">
   <header>
     <div class="brand"><span class="dot"></span>צייד החשבוניות</div>
-    <div class="ctrls"><button id="again">שוב</button><button id="shot">מצב צילום</button></div>
+    <div class="ctrls"><button id="reset">איפוס</button><button id="again">שוב</button><button id="shot">מצב צילום</button></div>
   </header>
 
   <section class="hero">
@@ -208,12 +212,19 @@ const countBy = key => CLEAR.reduce((m, r) => (m[key(r)] = (m[key(r)] || 0) + 1,
 const COUNT = { cat: countBy(r => r.category || 'אחר'), vendor: countBy(r => r.vendor), month: countBy(r => +r.date.slice(5,7) - 1) };
 const pct = v => D.total ? Math.round(v / D.total * 100) : 0;
 
+// מריץ פעולה כשהאלמנט נכנס למסך (כדי שהגרפים יתמלאו בזמן שגוללים אליהם)
+function whenVisible(el, fn){
+  if (reduce || !('IntersectionObserver' in window)) { fn(); return; }
+  const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); fn(); } }, {threshold: .35});
+  io.observe(el);
+}
+
 function hbars(el, items, kind){
   const max = Math.max(...items.map(i=>i.ils), 1);
   el.innerHTML = items.map(i => `<div class="row" data-tip="<b>${esc(i.name)}</b>${nf.format(i.ils)} ₪ · ${pct(i.ils)}% מההוצאות<br>${COUNT[kind][i.name] || 0} חשבוניות"><span class="name">${esc(i.name)}</span>
     <span class="track"><span class="fill" data-w="${(i.ils/max*100).toFixed(1)}"></span></span>
     <span class="num">${nf.format(i.ils)} ₪</span></div>`).join('');
-  setTimeout(()=> el.querySelectorAll('.fill').forEach(f => f.style.width = f.dataset.w + '%'), 300);
+  whenVisible(el, () => el.querySelectorAll('.fill').forEach(f => f.style.width = f.dataset.w + '%'));
 }
 
 function static_(){
@@ -223,7 +234,7 @@ function static_(){
   if (D.review_count) chips.push([D.review_count,'לבדיקה עם רואה החשבון']);
   $('chips').innerHTML = chips.map(([n,l]) => `<span class="chip"><b>${n}</b>${l}</span>`).join('');
   if (D.subscriptions.length){
-    $('subsTotal').textContent = nf.format(D.subs_monthly) + ' ₪ בחודש';
+    $('subsTotal').innerHTML = `<span id="subsNum">${nf.format(D.subs_monthly)}</span> ₪ בחודש`;
     const ended = D.subscriptions.length - D.subs_active;
     $('subsYear').innerHTML = `${D.subs_active} מנויים פעילים היום. השנה שילמת על המנויים <b>${nf.format(D.subs_total)} ₪</b>`
       + (ended ? ` (כולל ${ended} שכבר לא מחויבים)` : '');
@@ -276,6 +287,11 @@ function pile(ms){
 
 function play(){
   const run = ++RUN;
+  document.body.classList.remove('blank');
+  if (D.subscriptions.length && !reduce){
+    $('subsNum').textContent = '0';
+    whenVisible($('subsBox'), () => countUp($('subsNum'), D.subs_monthly, 1600, run));
+  }
   document.querySelectorAll('.fly').forEach(f => f.remove());
   const months = $('months');
   months.innerHTML = D.by_month.map((m,i) => `<div class="col" data-i="${i}" data-tip="<b>${m.name} ${D.year}</b>${nf.format(m.ils)} ₪<br>${COUNT.month[i] || 0} חשבוניות"><span class="v"></span><span class="bar"></span><span class="m">${m.name.slice(0,3)}</span></div>`).join('');
@@ -339,11 +355,27 @@ document.addEventListener('mouseleave', () => tip.classList.remove('on'));
 
 static_();
 play();
-$('again').onclick = () => { window.scrollTo({top:0,behavior:'smooth'}); play(); };
-// מצב צילום: מעלים את הכפתורים, מאפס הכול ל-0 ומריץ מההתחלה. יוצאים ממנו עם Esc.
-$('shot').onclick = () => {
+// גלילה איטית עד סוף הדף, לצילום. נעצרת אם נוגעים בגלגלת, במקלדת או בעכבר
+let scrollRaf = 0;
+function stopScroll(){ cancelAnimationFrame(scrollRaf); scrollRaf = 0; }
+function autoScroll(speed = 100){
+  stopScroll();
+  let last = performance.now(), y = scrollY;
+  const step = t => {
+    const end = document.documentElement.scrollHeight - innerHeight;
+    y = Math.min(end, y + speed * (t - last) / 1000); last = t;
+    window.scrollTo(0, y);
+    scrollRaf = y < end ? requestAnimationFrame(step) : 0;
+  };
+  scrollRaf = requestAnimationFrame(step);
+}
+['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(ev => addEventListener(ev, () => { if (scrollRaf) stopScroll(); }, {passive: true}));
+
+// איפוס: עוצר הכול ומעלים כל מספר. "שוב" או "מצב צילום" מריצים מכאן
+function reset(){
   RUN++;
-  document.body.classList.add('shot');
+  stopScroll();
+  document.body.classList.add('blank');
   tip.classList.remove('on');
   window.scrollTo(0, 0);
   $('total').textContent = '0';
@@ -352,9 +384,23 @@ $('shot').onclick = () => {
   document.querySelectorAll('.bar').forEach(b => { b.style.transition = 'none'; b.style.height = '0'; });
   document.querySelectorAll('.col .v').forEach(v => v.textContent = '');
   document.querySelectorAll('.hb .fill').forEach(f => { f.style.transition = 'none'; f.style.width = '0'; });
-  setTimeout(play, 700);
+}
+
+$('reset').onclick = reset;
+$('again').onclick = () => { stopScroll(); window.scrollTo({top:0,behavior:'smooth'}); play(); };
+// מצב צילום: מאפס, מעלים את הכפתורים, מריץ את הספירה, ובסופה גולל לבד עד סוף הדף. יוצאים עם Esc.
+$('shot').onclick = () => {
+  reset();
+  document.body.classList.add('shot');
+  const before = RUN;
+  setTimeout(() => {
+    if (before !== RUN) return;
+    play();
+    const run = RUN;
+    setTimeout(() => { if (run === RUN) autoScroll(); }, 4200 + 1500);
+  }, 700);
 };
-document.addEventListener('keydown', e => { if (e.key === 'Escape') document.body.classList.remove('shot'); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { stopScroll(); document.body.classList.remove('shot'); } });
 </script>
 </body>
 </html>
