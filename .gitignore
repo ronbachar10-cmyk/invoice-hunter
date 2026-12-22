@@ -1,0 +1,13 @@
+# Never publish real invoices or results: they stay on the computer that ran the skill
+invoices*.json
+summary.json
+result.html
+!assets/result.html
+pdf/
+*.csv
+
+# Reel material, not part of the skill
+ריל.md
+דמו.html
+
+.DS_Store

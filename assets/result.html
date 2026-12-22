@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>צייד החשבוניות · __YEAR__</title>
+<style>
+@font-face{font-family:'Heebo';src:url(data:font/woff2;base64,__FONT_HE__) format('woff2');font-weight:100 900;unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+FB1D-FB4F}
+@font-face{font-family:'Heebo';src:url(data:font/woff2;base64,__FONT_LA__) format('woff2');font-weight:100 900;unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF}
+@font-face{font-family:'Noto Sans Hebrew RBC';src:url(data:font/woff2;base64,__FONT_BLACK__) format('woff2');font-weight:900}
+:root{
+  --navy:#0E335A;--navy-deep:#001D3C;--cyan:#4ECDE8;--cyan-deep:#05B4D9;--ice:#EDF4FB;
+  --lead:#D7E6F5;--muted:#AFCCE4;--line:rgba(255,255,255,.14);--glass:rgba(255,255,255,.05);
+  --stat-bg:rgba(78,205,232,.12);--stat-line:rgba(78,205,232,.35);
+  --head:'Noto Sans Hebrew RBC','Heebo',system-ui,Arial,sans-serif;
+  --body:'Heebo',system-ui,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{direction:rtl;color:#fff;font-family:var(--body);line-height:1.6;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(1200px 600px at 80% -10%,#124a7a 0%,#0E335A 42%,#001D3C 100%) fixed;min-height:100vh;overflow-x:hidden}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 22px 64px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--lead)}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 6px rgba(78,205,232,.18)}
+.ctrls{display:flex;gap:10px}
+.ctrls button{font:inherit;font-weight:700;color:var(--cyan);background:transparent;border:2px solid rgba(78,205,232,.55);
+  border-radius:999px;padding:8px 18px;cursor:pointer;transition:background .15s}
+.ctrls button:hover{background:rgba(78,205,232,.12)}
+
+.hero{margin-top:20px}
+.eyebrow{display:inline-block;background:var(--cyan);color:var(--navy-deep);font-size:13px;font-weight:700;padding:4px 14px;border-radius:999px;letter-spacing:.5px}
+h1{font-family:var(--head);font-weight:900;font-size:clamp(26px,4vw,44px);line-height:1.15;margin:12px 0 4px}
+h1 em{font-style:normal;color:var(--cyan)}
+.lead{color:var(--lead);font-size:18px;margin:0}
+.big{display:flex;align-items:baseline;gap:12px;margin:14px 0 4px;font-family:var(--head);font-weight:900;
+  font-size:clamp(56px,10vw,124px);line-height:1;color:var(--cyan);text-shadow:0 10px 40px rgba(78,205,232,.35)}
+.big small{font-size:.45em;color:#fff}
+
+/* ערימת מטבעות ליד הסכום: בזמן שהסכום עולה, מטבעות נופלים ונערמים. גדלים לפי הפונט של הסכום (em) */
+.pile{position:relative;flex-shrink:0;align-self:flex-end;width:1.62em;height:1.2em;margin-left:.12em}
+.pile .c{position:absolute;width:.5em;height:.18em;border-radius:50%;
+  background:repeating-linear-gradient(90deg,#9C6600 0 .012em,#D9980C .012em .032em);
+  box-shadow:0 .015em .04em rgba(0,16,40,.5)}
+.pile .c::after{content:'';position:absolute;left:0;right:0;top:0;height:.13em;border-radius:50%;
+  background:radial-gradient(ellipse at 40% 35%,#FFF6C8 0%,#FFD54A 42%,#EBA800 78%,#C48300 100%);
+  box-shadow:inset 0 0 0 .008em rgba(255,240,180,.75)}
+.pile .c.go{animation:coinDrop .5s cubic-bezier(.5,0,.6,1) both}
+@keyframes coinDrop{
+  0%{transform:translateY(-1.5em) rotate(-8deg);opacity:0}
+  15%{opacity:1}
+  70%{transform:translateY(0) rotate(0)}
+  82%{transform:translateY(-.05em)}
+  100%{transform:translateY(0);opacity:1}
+}
+@media (prefers-reduced-motion: reduce){.pile .c.go{animation:none}}
+.sub{color:var(--muted);font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.chip{background:var(--stat-bg);border:1px solid var(--stat-line);border-radius:12px;padding:6px 14px}
+.chip b{font-family:var(--head);font-weight:900;color:var(--cyan);font-size:21px;margin-left:6px}
+
+/* the storm: invoices flying into months */
+.stage{position:relative;margin-top:22px;background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:22px 18px 14px;overflow:hidden}
+.stage h2,.card h2{font-family:var(--head);font-weight:900;font-size:22px;margin:0 0 4px}
+.stage p,.card p.note{margin:0;color:var(--muted);font-size:14px}
+.months{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;align-items:end;height:210px;margin-top:14px}
+.col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
+.bar{width:100%;height:0;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,var(--cyan),rgba(78,205,232,.25));
+  box-shadow:0 0 24px rgba(78,205,232,.25);transition:height .35s cubic-bezier(.2,.9,.3,1.3)}
+.col .v{font-size:12px;font-weight:700;color:var(--lead);min-height:18px;white-space:nowrap}
+.col .m{font-size:12px;color:var(--muted)}
+.tip{position:fixed;z-index:20;pointer-events:none;background:#001D3C;color:#fff;border:1px solid var(--stat-line);
+  border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.5;box-shadow:0 10px 26px rgba(0,16,40,.5);
+  opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s;white-space:nowrap}
+.tip.on{opacity:1;transform:none}
+.tip b{display:block;color:var(--cyan);font-size:14px}
+.col{cursor:default}
+.col:hover .bar{filter:brightness(1.25)}
+.hb .row:hover .fill{filter:brightness(1.15)}
+.hb .row:hover .name{color:#05B4D9}
+/* left/top מפורשים: בלי זה, בעמוד מימין לשמאל הכרטיס מתחיל בקצה הימני ונחתך */
+.fly{position:absolute;left:0;top:0;z-index:3;background:#fff;color:#001D3C;border-radius:10px;padding:7px 12px;font-size:14px;font-weight:700;
+  box-shadow:0 8px 22px rgba(0,16,40,.45);white-space:nowrap;pointer-events:none;will-change:transform,opacity}
+.fly i{font-style:normal;color:#05B4D9;margin-inline-start:10px;unicode-bidi:isolate}
+.fly bdi{unicode-bidi:isolate}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.card{background:#fff;color:#20324a;border-radius:16px;box-shadow:0 10px 30px rgba(0,16,40,.28);padding:22px}
+.card h2{color:#0E335A}
+.card p.note{color:#5b6f86}
+.hb{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.hb .row{display:grid;grid-template-columns:120px 1fr 86px;gap:10px;align-items:center;font-size:14px}
+.hb .name{font-weight:700;color:#0E335A;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb .track{display:block;height:12px;background:var(--ice);border-radius:999px;overflow:hidden}
+.hb .fill{display:block;height:100%;width:0;background:linear-gradient(90deg,#05B4D9,#4ECDE8);border-radius:999px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.hb .num{text-align:left;font-weight:700;color:#0E335A;direction:ltr}
+.subs{margin-top:18px;background:linear-gradient(180deg,rgba(78,205,232,.16),rgba(78,205,232,.06));border:1px solid var(--stat-line);border-radius:16px;padding:22px}
+.subs h2{font-family:var(--head);font-weight:900;font-size:22px;margin:0}
+.subs .total{font-family:var(--head);font-weight:900;color:var(--cyan);font-size:40px;line-height:1.1;margin:6px 0 2px}
+.subs .year{color:var(--lead);font-size:16px;margin:0 0 14px}
+.subs .year b{color:#fff}
+.subs ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.subs li{background:var(--glass);border:1px solid var(--line);border-radius:10px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.subs li .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext;text-align:right}
+.subs li .nm em{display:block;font-style:normal;font-size:11px;color:var(--muted)}
+.subs li.off{opacity:.55}
+.subs li .am{white-space:nowrap;text-align:left;flex-shrink:0}
+.subs li .am b{color:#fff}
+.subs li .am small{display:block;color:var(--muted);font-size:12px}
+.list{margin-top:18px}
+.list table{width:100%;border-collapse:collapse;font-size:14px}
+.list th{text-align:right;color:#5b6f86;font-weight:700;border-bottom:2px solid var(--ice);padding:8px 6px}
+.list td{padding:7px 6px;border-bottom:1px solid var(--ice)}
+.list td.n{direction:ltr;text-align:left;font-weight:700;color:#0E335A}
+.list .pdf{color:#05B4D9;font-weight:700}
+.list a.mail{color:#05B4D9;font-weight:700;text-decoration:none}
+.list a.mail:hover{text-decoration:underline}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.filters button{font:inherit;font-size:14px;font-weight:700;color:#0E335A;background:var(--ice);border:2px solid transparent;
+  border-radius:999px;padding:6px 14px;cursor:pointer;transition:background .15s,border-color .15s}
+.filters button:hover{border-color:rgba(5,180,217,.45)}
+.filters button.on{background:#0E335A;color:#4ECDE8}
+.filters button span{opacity:.7;margin-right:4px}
+.ftotal{margin-top:10px;font-size:14px;color:#5b6f86}
+.ftotal b{color:#0E335A}
+.list tr.rv td{color:#7a8ba0}
+.list .flag{display:inline-block;margin-right:8px;font-size:11px;font-weight:700;color:#8a5a00;background:#fff4d6;border-radius:999px;padding:1px 8px}
+.list .scroll{max-height:380px;overflow:auto;margin-top:10px}
+.foot{margin-top:22px;color:var(--muted);font-size:13px}
+.foot b{color:var(--lead)}
+
+body.shot .ctrls,body.shot .list,body.shot .foot{display:none}
+body.shot .wrap{padding-top:40px}
+@media (max-width:760px){
+  .grid{grid-template-columns:1fr}
+  .months{gap:4px;height:200px}
+  .col .v{font-size:0}
+  .hb .row{grid-template-columns:90px 1fr 74px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><span class="dot"></span>צייד החשבוניות</div>
+    <div class="ctrls"><button id="again">שוב</button><button id="shot">מצב צילום</button></div>
+  </header>
+
+  <section class="hero">
+    <span class="eyebrow">שנת המס __YEAR__ נסגרת</span>
+    <h1>מצאתי לך במייל <em>הוצאות של שנה שלמה</em></h1>
+    <div class="big"><span class="pile" id="pile" aria-hidden="true"></span><span id="total">0</span><small>₪</small></div>
+    <div class="sub" id="sub"></div>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <section class="stage" id="stage">
+    <h2>כל חשבונית, למקום שלה</h2>
+    <p>כל כרטיס הוא חשבונית שישבה במייל. הן נכנסות לחודש שבו שילמת.</p>
+    <div class="months" id="months"></div>
+  </section>
+
+  <section class="subs" id="subsBox">
+    <h2>מנויים שרצים לך כל חודש</h2>
+    <div class="total" id="subsTotal"></div>
+    <p class="year" id="subsYear"></p>
+    <ul id="subsList"></ul>
+  </section>
+
+  <div class="grid">
+    <section class="card"><h2>לאן הלך הכסף</h2><p class="note">לפי קטגוריה</p><div class="hb" id="cats"></div></section>
+    <section class="card"><h2>הספקים הגדולים</h2><p class="note">שמונה הראשונים</p><div class="hb" id="vendors"></div></section>
+  </div>
+
+  <section class="card list">
+    <h2>כל החשבוניות</h2>
+    <p class="note">הקבצים שמורים בתיקייה, והטבלה מוכנה לרואה החשבון. שורות עם תגית צהובה מחכות להחלטה שלו.</p>
+    <div class="filters" id="filters"></div>
+    <div class="scroll"><table><thead><tr><th>תאריך</th><th>ספק</th><th>קטגוריה</th><th>סכום</th><th>קובץ</th><th>מייל</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="ftotal" id="ftotal"></div>
+  </section>
+
+  <p class="foot" id="foot"></p>
+</div>
+
+<script>
+const D = /*__DATA__*/null;
+const nf = new Intl.NumberFormat('he-IL',{maximumFractionDigits:0});
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// כל הרצה מקבלת מספר. הרצה חדשה עוצרת את הקודמת, כדי ששתי אנימציות לא יכתבו על אותו מספר
+let RUN = 0;
+
+function countUp(el, to, ms, run){
+  if (reduce){ el.textContent = nf.format(to); return; }
+  const t0 = performance.now();
+  const step = t => { if (run !== RUN) return;
+    const p = Math.min(1,(t-t0)/ms), e = 1-Math.pow(1-p,3);
+    el.textContent = nf.format(to*e); if (p<1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+
+// כמה חשבוניות (ברורות) יש לכל קטגוריה, ספק וחודש, בשביל החלונית שקופצת במעבר עכבר
+const CLEAR = D.rows.filter(r => r.ils != null && !r.review);
+const countBy = key => CLEAR.reduce((m, r) => (m[key(r)] = (m[key(r)] || 0) + 1, m), {});
+const COUNT = { cat: countBy(r => r.category || 'אחר'), vendor: countBy(r => r.vendor), month: countBy(r => +r.date.slice(5,7) - 1) };
+const pct = v => D.total ? Math.round(v / D.total * 100) : 0;
+
+function hbars(el, items, kind){
+  const max = Math.max(...items.map(i=>i.ils), 1);
+  el.innerHTML = items.map(i => `<div class="row" data-tip="<b>${esc(i.name)}</b>${nf.format(i.ils)} ₪ · ${pct(i.ils)}% מההוצאות<br>${COUNT[kind][i.name] || 0} חשבוניות"><span class="name">${esc(i.name)}</span>
+    <span class="track"><span class="fill" data-w="${(i.ils/max*100).toFixed(1)}"></span></span>
+    <span class="num">${nf.format(i.ils)} ₪</span></div>`).join('');
+  setTimeout(()=> el.querySelectorAll('.fill').forEach(f => f.style.width = f.dataset.w + '%'), 300);
+}
+
+function static_(){
+  $('sub').textContent = `${D.count} חשבוניות הוצאה מ-${D.vendors} ספקים, שנאספו מהמייל של ${D.year}`;
+  const chips = [[D.count,'חשבוניות'],[D.files,'קבצי PDF נשמרו'],[D.vendors,'ספקים']];
+  if (D.vat) chips.push([nf.format(D.vat)+' ₪','מע"מ בחשבוניות']);
+  if (D.review_count) chips.push([D.review_count,'לבדיקה עם רואה החשבון']);
+  $('chips').innerHTML = chips.map(([n,l]) => `<span class="chip"><b>${n}</b>${l}</span>`).join('');
+  if (D.subscriptions.length){
+    $('subsTotal').textContent = nf.format(D.subs_monthly) + ' ₪ בחודש';
+    const ended = D.subscriptions.length - D.subs_active;
+    $('subsYear').innerHTML = `${D.subs_active} מנויים פעילים היום. השנה שילמת על המנויים <b>${nf.format(D.subs_total)} ₪</b>`
+      + (ended ? ` (כולל ${ended} שכבר לא מחויבים)` : '');
+    $('subsList').innerHTML = D.subscriptions.map(s =>
+      `<li${s.active ? '' : ' class="off"'} data-tip="<b>${esc(s.vendor)}</b>${nf.format(s.total)} ₪ השנה<br>${s.months} חודשים, בערך ${nf.format(s.monthly)} ₪ לחודש">
+        <span class="nm">${esc(s.vendor)}${s.active ? '' : '<em>לא חויב לאחרונה</em>'}</span>
+        <span class="am"><b>${nf.format(s.monthly)} ₪</b> לחודש<small>${s.months} חודשים · ${nf.format(s.total)} ₪ בשנה</small></span></li>`).join('');
+  } else $('subsBox').style.display = 'none';
+  filters();
+  $('foot').innerHTML = `<b>נבדק ב-${esc(D.generated)}.</b> ${esc(D.disclaimer)} המרת מטבע: ${esc(D.fx_note)}.`
+    + (D.review_count ? ` ${D.review_count} שורות מסומנות לבדיקה (סכום חסר, אישי, תרומה או על שם אחר): הן בטבלה, לא בסכום הראשי.` : '') 
+    + (D.income_docs ? ' מסמכים שהעסק שלך הוציא ללקוחות לא נספרו כהוצאה.' : '');
+}
+
+// סינון הטבלה: הכול, הוצאות ברורות, וכל סיבת בדיקה שקיימת בנתונים (סכום חסר, על שם אחר, אישי?...)
+function filters(){
+  const all = D.rows.slice().reverse();
+  const reasons = [...new Set(all.map(r => r.review).filter(Boolean))]
+    .sort((a,b) => all.filter(r=>r.review===b).length - all.filter(r=>r.review===a).length);
+  const opts = [['הכול', () => true], ['הוצאות ברורות', r => !r.review]]
+    .concat(reasons.map(k => [k, r => r.review === k]));
+  const bar = $('filters');
+  bar.innerHTML = opts.map(([name, fn], i) =>
+    `<button data-i="${i}"${i ? '' : ' class="on"'}>${esc(name)}<span>(${all.filter(fn).length})</span></button>`).join('');
+  const show = i => {
+    const list = all.filter(opts[i][1]);
+    bar.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.i === i));
+    $('rows').innerHTML = list.map(r => `<tr${r.review ? ' class="rv"' : ''}><td>${r.date.split('-').reverse().join('.')}</td>
+      <td>${esc(r.vendor)}${r.review ? `<span class="flag">${esc(r.review)}</span>` : ''}</td><td>${esc(r.category||'אחר')}</td>
+      <td class="n">${r.ils == null ? '?' : nf.format(r.ils) + ' ₪'}</td>
+      <td>${r.file ? '<span class="pdf">PDF</span>' : '-'}</td>
+      <td>${r.link ? `<a class="mail" href="${esc(r.link)}" target="_blank" rel="noopener">פתח</a>` : ''}</td></tr>`).join('');
+    const known = list.filter(r => r.ils != null), missing = list.length - known.length;
+    $('ftotal').innerHTML = `<b>${list.length}</b> שורות · סכום ידוע <b>${nf.format(known.reduce((a,r)=>a+r.ils,0))} ₪</b>`
+      + (missing ? ` · ${missing} בלי סכום` : '');
+  };
+  bar.onclick = e => { const b = e.target.closest('button'); if (b) show(+b.dataset.i); };
+  show(0);
+}
+
+// שלוש ערימות של מטבעות. המטבעות נופלים אחד אחד, מלמטה למעלה, לאורך זמן הספירה
+function pile(ms){
+  const el = $('pile'), stacks = [{right:.04, n:7}, {right:.56, n:11}, {right:1.08, n:8}];
+  const coins = [];
+  stacks.forEach((st, si) => { for (let k = 0; k < st.n; k++) coins.push({si, k, right: st.right + (k % 2 ? .012 : -.01)}); });
+  coins.sort((a, b) => a.k - b.k || a.si - b.si);  // קודם השכבה התחתונה בכל הערימות, ואז למעלה
+  const step = ms / coins.length;
+  el.innerHTML = coins.map((c, i) => `<i class="c${reduce ? '' : ' go'}" style="right:${c.right}em;bottom:${(c.k * .066).toFixed(3)}em;z-index:${c.k};animation-delay:${Math.round(i * step)}ms"></i>`).join('');
+}
+
+function play(){
+  const run = ++RUN;
+  document.querySelectorAll('.fly').forEach(f => f.remove());
+  const months = $('months');
+  months.innerHTML = D.by_month.map((m,i) => `<div class="col" data-i="${i}" data-tip="<b>${m.name} ${D.year}</b>${nf.format(m.ils)} ₪<br>${COUNT.month[i] || 0} חשבוניות"><span class="v"></span><span class="bar"></span><span class="m">${m.name.slice(0,3)}</span></div>`).join('');
+  const max = Math.max(...D.by_month.map(m=>m.ils), 1);
+  const acc = new Array(12).fill(0);
+  const cols = [...months.children];
+  const setBar = i => { cols[i].querySelector('.bar').style.height = (acc[i]/max*100*0.86).toFixed(1)+'%';
+    cols[i].querySelector('.v').textContent = acc[i] ? nf.format(acc[i]) : ''; };
+  hbars($('cats'), D.by_category.slice(0,7), 'cat');
+  hbars($('vendors'), D.top_vendors, 'vendor');
+  countUp($('total'), D.total, reduce ? 0 : 4200, run);
+  pile(4200);
+
+  const rows = D.rows.filter(r => r.ils != null && !r.review);
+  if (reduce || !rows.length){ rows.forEach(r => acc[+r.date.slice(5,7)-1] += r.ils); cols.forEach((_,i)=>setBar(i)); return; }
+  // עד 160 כרטיסים עפים; השאר נכנסים ישר לעמודה, כדי שהאנימציה תישאר מהירה
+  // כל החשבוניות נכנסות לעמודות לאורך 4 שניות, אבל רק כ-30 מהן מוצגות ככרטיס, כדי שאפשר יהיה לקרוא אותן
+  const stage = $('stage'), FLY = 30, SPAN = 4000;
+  const order = rows.map((r,i)=>i).sort(()=>Math.random()-.5);
+  const gap = SPAN / order.length, every = Math.max(1, Math.round(order.length / FLY));
+  order.forEach((idx, k) => {
+    const r = rows[idx], mi = +r.date.slice(5,7)-1;
+    if (k % every){ setTimeout(()=>{ if (run !== RUN) return; acc[mi]+=r.ils; setBar(mi);}, k*gap + 900); return; }
+    setTimeout(() => {
+      if (run !== RUN) return;
+      const el = document.createElement('div'); el.className = 'fly';
+      el.innerHTML = `<bdi>${esc(r.vendor)}</bdi><i>${nf.format(r.ils)} ₪</i>`;
+      stage.appendChild(el);
+      // הכרטיס קופץ באמצע הגרף, נשאר רגע שאפשר לקרוא אותו, ואז עף לראש העמודה של החודש שלו
+      const sr = stage.getBoundingClientRect(), br = cols[mi].querySelector('.bar').getBoundingClientRect();
+      const w = el.offsetWidth, h = el.offsetHeight;
+      const x0 = sr.width/2 - w/2 + (Math.random()*2-1) * Math.min(220, sr.width*0.28);
+      const y0 = sr.height*0.42 - h/2 + (Math.random()*2-1) * 45;
+      const x1 = br.left - sr.left + br.width/2 - w/2, y1 = Math.min(br.top, br.bottom - 8) - sr.top - h/2;
+      const rot = Math.random()*10-5;
+      const a = el.animate([
+        {transform:`translate(${x0}px,${y0}px) rotate(${rot}deg) scale(.4)`, opacity:0},
+        {transform:`translate(${x0}px,${y0}px) rotate(${rot}deg) scale(1.12)`, opacity:1, offset:.18},
+        {transform:`translate(${x0}px,${y0-6}px) rotate(${rot/2}deg) scale(1)`, opacity:1, offset:.45},
+        {transform:`translate(${x1}px,${y1}px) rotate(0) scale(.35)`, opacity:.15}
+      ], {duration:1600, easing:'cubic-bezier(.45,.05,.3,1)'});
+      a.onfinish = () => { el.remove(); acc[mi]+=r.ils; setBar(mi); };
+    }, k*gap);
+  });
+}
+
+// חלונית עם הסכום: עוקבת אחרי העכבר על כל אלמנט שיש לו data-tip
+const tip = document.createElement('div'); tip.className = 'tip'; document.body.appendChild(tip);
+const moveTip = e => {
+  const t = e.target.closest('[data-tip]');
+  if (!t || document.body.classList.contains('shot')) { tip.classList.remove('on'); return; }
+  tip.innerHTML = t.dataset.tip;
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = e.clientX - w / 2, y = e.clientY - h - 14;
+  x = Math.max(8, Math.min(x, innerWidth - w - 8));
+  if (y < 8) y = e.clientY + 18;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px'; tip.classList.add('on');
+};
+['mousemove', 'mouseover', 'pointerdown'].forEach(ev => document.addEventListener(ev, moveTip));
+document.addEventListener('mouseleave', () => tip.classList.remove('on'));
+
+static_();
+play();
+$('again').onclick = () => { window.scrollTo({top:0,behavior:'smooth'}); play(); };
+// מצב צילום: מעלים את הכפתורים, מאפס הכול ל-0 ומריץ מההתחלה. יוצאים ממנו עם Esc.
+$('shot').onclick = () => {
+  RUN++;
+  document.body.classList.add('shot');
+  tip.classList.remove('on');
+  window.scrollTo(0, 0);
+  $('total').textContent = '0';
+  $('pile').innerHTML = '';
+  document.querySelectorAll('.fly').forEach(f => f.remove());
+  document.querySelectorAll('.bar').forEach(b => { b.style.transition = 'none'; b.style.height = '0'; });
+  document.querySelectorAll('.col .v').forEach(v => v.textContent = '');
+  document.querySelectorAll('.hb .fill').forEach(f => { f.style.transition = 'none'; f.style.width = '0'; });
+  setTimeout(play, 700);
+};
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.body.classList.remove('shot'); });
+</script>
+</body>
+</html>
